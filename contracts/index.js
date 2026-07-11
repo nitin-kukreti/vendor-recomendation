@@ -173,7 +173,7 @@ contractRouter.post("/:contractId/compare-vendors", async (req, res) => {
 
     const vendorRepository = AppDataSource.getRepository("Vendor");
     const vendors = await vendorRepository.find({
-        where: { id: In(vendorsIds), currentStatus: CURRENT_STATUS.ACTIVE, category: contract.category },
+        where: { id: In(vendorsIds), currentStatus: CURRENT_STATUS.ACTIVE, category: contract.category,location: contract.location },
         take: 1,
         order: { rating: "DESC" },
     });
