@@ -1,0 +1,1 @@
+ALTER TABLE contract DROP COLUMN IF EXISTS vendor_id;

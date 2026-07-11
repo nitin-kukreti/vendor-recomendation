@@ -1,0 +1,1 @@
+ALTER TABLE contract ADD COLUMN IF NOT EXISTS vendor_id INT NULL;
