@@ -51,8 +51,15 @@ const runMigrations = async (dataSource) => {
         return aNumber - bNumber;
     });
 
+    const migrationSet = new Set();
+
     for (const migration of migrations) {
         const migrationNumber = parseInt(migration.split(".")[0]);
+        // to avoid user to  use same migration number for multiple migration files
+        if(migrationSet.has(migrationNumber)){
+            throw new Error(`Duplicate migration number ${migrationNumber}`);
+        }
+        migrationSet.add(migrationNumber);
         if (migrationNumber > lastMigrationNumber) {
             const migrationPath = path.join(dir, migration);
             const migrationSql = fs.readFileSync(migrationPath, "utf8");
@@ -65,6 +72,9 @@ const runMigrations = async (dataSource) => {
                 }else{
                     await queryRunner.query(`UPDATE schema_migration SET dirty = true, version=${migrationNumber} WHERE version = ${lastMigrationNumber}`);
                 }
+                // log error so can be debug if migration get fail in prod
+                console.error(`Migration failed ${migrationNumber} ${migrationPath}`);
+                console.error(err);
                 throw err;
             }
             if (lastMigrationNumber == -1) {
